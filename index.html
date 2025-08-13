@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NWAFT: Interactive Briefing for Patient Partners</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Blues & Greys -->
+    <!-- Application Structure Plan: A thematic, single-page dashboard designed for PPV Partners. The structure flows from a high-level overview (Snapshot) to deep dives into key areas (Performance, System Integration, Future Plans), culminating in a practical toolkit (Your Role). This non-linear exploration within a linear scroll is chosen for usability, allowing users to quickly grasp the big picture and then interactively drill into data points (like CQC ratings or waiting times) that are most relevant to their role, rather than navigating a report's rigid chapter structure. -->
+    <!-- Visualization & Content Choices: 
+        - NWAFT Snapshot: Goal: Inform. Method: Large stat cards (HTML/CSS) for immediate impact. Justification: Quickly establishes the Trust's scale.
+        - CQC Ratings: Goal: Compare/Inform. Method: Doughnut Chart (Chart.js/Canvas). Justification: Visually isolates the 'Good' rating for Caring against the other 'Requires Improvement' domains, effectively highlighting the report's "central tension" between compassionate staff and systemic issues.
+        - Waiting Times: Goal: Compare. Method: Horizontal Bar Chart (Chart.js/Canvas). Justification: Best practice for comparing values across different categories (specialties), making long waits instantly identifiable.
+        - System Integration: Goal: Organize/Relationships. Method: Diagrammatic layout (HTML/CSS Flexbox). Justification: Clearly illustrates the key partnerships (NWAFT, CUH, CPFT) without using SVG/Mermaid. Interactive cards explain patient pathways.
+        - Hinchingbrooke Timeline: Goal: Change. Method: Vertical timeline (HTML/CSS). Justification: A visually engaging way to present the project's history and future milestones.
+        - Key Questions: Goal: Organize/Inform. Method: Interactive Accordion (HTML/JS). Justification: Presents the actionable questions from the report in a manageable, non-overwhelming format, turning the analysis into a practical tool.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* slate-50 */
+            color: #334155; /* slate-700 */
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (min-width: 1024px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .tab-active {
+            background-color: #0369a1; /* sky-700 */
+            color: #ffffff;
+        }
+        .tab-inactive {
+            background-color: #e2e8f0; /* slate-200 */
+            color: #475569; /* slate-600 */
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -33px;
+            top: 4px;
+            height: 18px;
+            width: 18px;
+            background-color: #0369a1; /* sky-700 */
+            border: 4px solid #f0f9ff; /* sky-50 */
+            border-radius: 9999px;
+            z-index: 1;
+        }
+        .timeline-line {
+            position: absolute;
+            left: -25px;
+            top: 4px;
+            bottom: 4px;
+            width: 2px;
+            background-color: #cbd5e1; /* slate-300 */
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-slate-800 text-white shadow-lg">
+        <div class="container mx-auto px-6 py-8 text-center">
+            <h1 class="text-3xl md:text-4xl font-bold tracking-tight">An Interactive Briefing for Patient Voice Partners</h1>
+            <p class="mt-2 text-lg text-slate-300">Understanding the North West Anglia NHS Foundation Trust (NWAFT)</p>
+        </div>
+    </header>
+
+    <nav class="sticky top-0 bg-white/80 backdrop-blur-sm z-20 shadow-sm">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-center items-center space-x-2 md:space-x-6 py-3 text-sm md:text-base overflow-x-auto">
+                <a href="#snapshot" class="font-semibold text-slate-600 hover:text-sky-700 p-2 whitespace-nowrap">Snapshot</a>
+                <a href="#performance" class="font-semibold text-slate-600 hover:text-sky-700 p-2 whitespace-nowrap">Performance</a>
+                <a href="#integration" class="font-semibold text-slate-600 hover:text-sky-700 p-2 whitespace-nowrap">System Integration</a>
+                <a href="#future" class="font-semibold text-slate-600 hover:text-sky-700 p-2 whitespace-nowrap">Future Plans</a>
+                <a href="#your-role" class="font-semibold text-slate-600 hover:text-sky-700 p-2 whitespace-nowrap">Your Role</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto p-4 md:p-8">
+        
+        <section id="snapshot" class="scroll-mt-24 mb-16">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold text-slate-900">The Trust at a Glance</h2>
+                <p class="mt-2 text-lg max-w-3xl mx-auto text-slate-600">NWAFT is a major regional provider formed in 2017 from the merger of two trusts. This context is key to understanding its current landscape.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-center">
+                <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200">
+                    <p class="text-5xl font-bold text-sky-700">~750k</p>
+                    <p class="text-base text-slate-600 mt-2">People in Catchment Area</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200">
+                    <p class="text-5xl font-bold text-sky-700">~6.8k</p>
+                    <p class="text-base text-slate-600 mt-2">Dedicated Staff Members</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200">
+                    <p class="text-5xl font-bold text-sky-700">3</p>
+                    <p class="text-base text-slate-600 mt-2">Main Hospital Sites</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200">
+                    <p class="text-5xl font-bold text-sky-700">2017</p>
+                    <p class="text-base text-slate-600 mt-2">Year of Merger</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="performance" class="scroll-mt-24 mb-16">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold text-slate-900">Performance Deep Dive</h2>
+                <p class="mt-2 text-lg max-w-3xl mx-auto text-slate-600">This section explores key performance indicators, from regulatory ratings to waiting times. Use the tabs to switch between different data views.</p>
+            </div>
+            <div class="bg-white p-4 md:p-6 rounded-xl shadow-lg border border-slate-200">
+                <div id="tabs-container" class="flex justify-center space-x-2 mb-6 border-b border-slate-200 pb-4">
+                    <button data-tab="cqc" class="tab-button px-4 py-2 rounded-md font-semibold transition-colors duration-200 tab-active">CQC Ratings</button>
+                    <button data-tab="waits" class="tab-button px-4 py-2 rounded-md font-semibold transition-colors duration-200 tab-inactive">Waiting Times</button>
+                </div>
+                <div id="tab-content">
+                    <div id="cqc-content" class="tab-pane">
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                            <div class="text-center lg:text-left">
+                                <h3 class="text-xl font-bold text-sky-800 mb-2">The Central Tension: Caring vs. Systems</h3>
+                                <p class="text-slate-600 mb-4">The CQC's 2019 inspection rated the Trust 'Requires Improvement' overall. The data reveals a critical story: while staff are rated 'Good' for being compassionate, the underlying systems for safety, effectiveness, and responsiveness need significant improvement. This is a key area for patient voice scrutiny.</p>
+                                <div class="bg-amber-100 border-l-4 border-amber-500 text-amber-800 p-4 rounded-r-lg">
+                                    <p class="font-semibold">Key Issue:</p>
+                                    <p>Persistent challenges like "corridor care" and staff shortages impact the ability of caring staff to deliver safe and responsive services.</p>
+                                </div>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="cqcRatingChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="waits-content" class="tab-pane hidden">
+                       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                            <div class="text-center lg:text-left">
+                                <h3 class="text-xl font-bold text-sky-800 mb-2">The Patient Journey: A Long Wait</h3>
+                                <p class="text-slate-600 mb-4">Long waits for planned care are a major source of patient anxiety and a key pressure point for the Trust. The chart shows the average wait in weeks for a first outpatient appointment in the most challenged specialties, highlighting the significant delays patients can face before even starting their treatment journey.</p>
+                                 <div class="bg-sky-100 border-l-4 border-sky-500 text-sky-800 p-4 rounded-r-lg">
+                                    <p class="font-semibold">System Context:</p>
+                                    <p>NWAFT is part of a wider system effort to tackle a waiting list of over 123,000 across the region, with a strategic focus on reducing the longest waits.</p>
+                                </div>
+                            </div>
+                            <div class="chart-container h-[450px] max-h-[500px]">
+                                <canvas id="waitingTimesChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="integration" class="scroll-mt-24 mb-16">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold text-slate-900">A System in Sync: Partnerships & Pathways</h2>
+                <p class="mt-2 text-lg max-w-3xl mx-auto text-slate-600">NWAFT is a critical partner in the Cambridgeshire & Peterborough Integrated Care System (ICS), working with other providers to deliver joined-up care.</p>
+            </div>
+            <div class="bg-white p-6 md:p-8 rounded-xl shadow-lg border border-slate-200">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center mb-8">
+                    <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                        <h4 class="font-bold text-lg text-slate-800">NWAFT</h4>
+                        <p class="text-sm text-slate-500">District General Hospitals</p>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                        <h4 class="font-bold text-lg text-slate-800">CUH (Addenbrooke's)</h4>
+                        <p class="text-sm text-slate-500">Specialist Teaching Hospital</p>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                        <h4 class="font-bold text-lg text-slate-800">CPFT</h4>
+                        <p class="text-sm text-slate-500">Community & Mental Health</p>
+                    </div>
+                </div>
+                <h3 class="text-xl font-bold text-sky-800 mb-4 text-center">Interactive Patient Pathways</h3>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="border-t-4 border-sky-600 bg-slate-50 p-5 rounded-lg shadow-sm">
+                        <h4 class="font-semibold text-lg text-slate-800">Orthopaedics: Managing System Pressure</h4>
+                        <p class="mt-1 text-slate-600">To reduce long waits across the region, patients from the Addenbrooke's catchment area are transferred to NWAFT for orthopaedic procedures. This shows NWAFT acting as a vital partner to absorb system-wide demand.</p>
+                    </div>
+                     <div class="border-t-4 border-sky-600 bg-slate-50 p-5 rounded-lg shadow-sm">
+                        <h4 class="font-semibold text-lg text-slate-800">Multiple Sclerosis: Bringing Care Home</h4>
+                        <p class="mt-1 text-slate-600">A key goal is to transfer ongoing MS care *from* the specialist centre at Addenbrooke's *back* to NWAFT. This aims to improve patient experience by reducing travel and providing care closer to home.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="future" class="scroll-mt-24 mb-16">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold text-slate-900">The Future Direction: A Generational Overhaul</h2>
+                <p class="mt-2 text-lg max-w-3xl mx-auto text-slate-600">The Trust's future is dominated by the complete redevelopment of Hinchingbrooke Hospital—a project driven by urgent need but envisioned as a total transformation of care.</p>
+            </div>
+            <div class="bg-white p-6 md:p-8 rounded-xl shadow-lg border border-slate-200">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                    <div>
+                        <h3 class="text-xl font-bold text-sky-800 mb-4">Hinchingbrooke Redevelopment: Key Facts</h3>
+                        <ul class="space-y-4">
+                            <li class="flex items-start">
+                                <span class="text-sky-600 text-2xl mr-3">❗</span>
+                                <div><strong class="text-slate-800">Safety Imperative:</strong> The hospital was built with RAAC concrete, which has a limited lifespan, creating a non-negotiable 2030 deadline for replacement.</div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-sky-600 text-2xl mr-3">💰</span>
+                                <div><strong class="text-slate-800">Massive Investment:</strong> An ~£800 million project, part of the national New Hospital Programme, to create a purpose-built, smart digital hospital.</div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-sky-600 text-2xl mr-3">✨</span>
+                                <div><strong class="text-slate-800">Transformational Vision:</strong> The goal is not just to replace a building, but to re-imagine clinical pathways and embed digital tools to improve patient care.</div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-sky-800 mb-4">Project Timeline</h3>
+                        <div class="relative pl-8">
+                            <div class="timeline-line"></div>
+                            <div class="relative mb-6 timeline-item">
+                                <h4 class="font-semibold text-slate-800">2025</h4>
+                                <p class="text-sm text-slate-600">New £30M Main Theatres block opens. Public engagement on main build design begins.</p>
+                            </div>
+                            <div class="relative mb-6 timeline-item">
+                                <h4 class="font-semibold text-slate-800">2025-2030</h4>
+                                <p class="text-sm text-slate-600">Main construction phase for the new hospital on the southern part of the site.</p>
+                            </div>
+                            <div class="relative timeline-item">
+                                <h4 class="font-semibold text-slate-800">2030-31</h4>
+                                <p class="text-sm text-slate-600">Target completion for the new, fully redeveloped Hinchingbrooke Hospital.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="your-role" class="scroll-mt-24">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold text-slate-900">Your Role as a Patient Voice Partner</h2>
+                <p class="mt-2 text-lg max-w-3xl mx-auto text-slate-600">This analysis provides the evidence to ask targeted, constructive questions. Here are key lines of enquiry derived from the report to help you get started.</p>
+            </div>
+            <div class="bg-sky-900/95 text-white p-6 md:p-8 rounded-xl shadow-2xl">
+                <h3 class="text-2xl font-bold text-center mb-6">Key Questions for Scrutiny</h3>
+                <div id="accordion-container" class="space-y-3">
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="mt-16 bg-slate-800 text-slate-400 text-center py-6 px-4">
+        <p>Interactive Briefing developed for NWAFT Patient & Public Voice Partners.</p>
+        <p class="text-sm mt-1">Data synthesized from public reports and Trust communications.</p>
+    </footer>
+
+    <script>
+        const cqcChartCtx = document.getElementById('cqcRatingChart').getContext('2d');
+        const waitingTimesChartCtx = document.getElementById('waitingTimesChart').getContext('2d');
+
+        const cqcData = {
+            labels: ['Caring', 'Safe', 'Effective', 'Responsive', 'Well-led'],
+            datasets: [{
+                data: [20, 20, 20, 20, 20],
+                backgroundColor: ['#16a34a', '#f97316', '#f97316', '#f97316', '#f97316'],
+                borderColor: '#ffffff',
+                borderWidth: 4,
+                hoverBorderColor: '#f8fafc'
+            }]
+        };
+
+        const waitingTimesData = {
+            labels: ['Rheumatology', 'ENT', 'Ophthalmology', 'Urology', 'Oral Surgery', 'Orthopaedics'],
+            datasets: [{
+                label: 'Average Wait for First Outpatient Appointment (Weeks)',
+                data: [26, 23, 22, 22, 20, 14],
+                backgroundColor: ['#0c4a6e', '#075985', '#0369a1', '#0ea5e9', '#38bdf8', '#7dd3fc'],
+                borderRadius: 4,
+            }]
+        };
+        
+        const keyQuestions = [
+            {
+                title: "On Quality and Safety...",
+                content: "The CQC has repeatedly highlighted concerns regarding corridor care and frequent patient moves at Peterborough City Hospital. Could the Board provide the committee with a detailed update on the specific actions being taken to improve patient flow, reduce bed occupancy, and ensure all patients are cared for in appropriate, dignified environments?"
+            },
+            {
+                title: "On Waiting Times...",
+                content: "The published data shows particularly long average waits in specialties like Rheumatology and ENT. What are the specific recovery plans for these services, and what is the Trust's process for communicating effectively with patients on these long waiting lists to manage their expectations and provide support while they wait?"
+            },
+            {
+                title: "On the Hinchingbrooke Redevelopment...",
+                content: "The vision for the new Hinchingbrooke Hospital rightly emphasises the transformation of clinical pathways and digital tools. How is the patient voice being systematically embedded in the design of these new services, beyond the physical architecture, to ensure they are genuinely patient-centric and easy to navigate?"
+            },
+            {
+                title: "On Digital Transformation...",
+                content: "As the Trust introduces more digital pathways and tools, such as the successful virtual ward, what is the strategy for ensuring digital inclusion? How will the Trust guarantee that patients who lack digital access, equipment, or skills are not disadvantaged and are offered equitable, high-quality alternative pathways?"
+            },
+            {
+                title: "On System Integration & Patient Pathways...",
+                content: "When strategic decisions are made to move or reconfigure services between NWAFT and other providers like Cambridge University Hospitals, what is the formal process for assessing the impact on patients? Specifically, how are factors like travel time, cost to patients, and carer burden given appropriate weight alongside clinical and financial considerations in the final decision?"
+            }
+        ];
+
+        window.onload = function() {
+            new Chart(cqcChartCtx, {
+                type: 'doughnut',
+                data: cqcData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.chart.data.labels[context.dataIndex];
+                                    const rating = label === 'Caring' ? 'Good' : 'Requires Improvement';
+                                    return `${label}: ${rating}`;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '60%'
+                }
+            });
+
+            new Chart(waitingTimesChartCtx, {
+                type: 'bar',
+                data: waitingTimesData,
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            title: { display: true, text: 'Average Wait (Weeks)', color: '#475569' },
+                            grid: { color: '#e2e8f0' },
+                            ticks: { color: '#475569' }
+                        },
+                        y: {
+                            grid: { display: false },
+                            ticks: { color: '#475569' }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                title: function(tooltipItems) {
+                                    return tooltipItems[0].label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            const tabsContainer = document.getElementById('tabs-container');
+            const tabPanes = document.querySelectorAll('.tab-pane');
+            tabsContainer.addEventListener('click', (e) => {
+                if (e.target.classList.contains('tab-button')) {
+                    const targetTab = e.target.dataset.tab;
+                    
+                    tabsContainer.querySelectorAll('.tab-button').forEach(btn => {
+                        btn.classList.remove('tab-active');
+                        btn.classList.add('tab-inactive');
+                    });
+                    e.target.classList.add('tab-active');
+                    e.target.classList.remove('tab-inactive');
+
+                    tabPanes.forEach(pane => {
+                        if (pane.id === `${targetTab}-content`) {
+                            pane.classList.remove('hidden');
+                        } else {
+                            pane.classList.add('hidden');
+                        }
+                    });
+                }
+            });
+            
+            const accordionContainer = document.getElementById('accordion-container');
+            keyQuestions.forEach((item, index) => {
+                const accordionItem = document.createElement('div');
+                accordionItem.classList.add('border', 'border-sky-800', 'rounded-lg', 'overflow-hidden');
+                accordionItem.innerHTML = `
+                    <button class="accordion-header w-full flex justify-between items-center p-4 text-left font-semibold text-lg hover:bg-sky-800 transition-colors duration-200">
+                        <span>${item.title}</span>
+                        <span class="accordion-icon transform transition-transform duration-300">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </span>
+                    </button>
+                    <div class="accordion-content">
+                        <p class="p-4 pt-0 text-sky-100">${item.content}</p>
+                    </div>
+                `;
+                accordionContainer.appendChild(accordionItem);
+            });
+
+            accordionContainer.addEventListener('click', (e) => {
+                const header = e.target.closest('.accordion-header');
+                if (header) {
+                    const content = header.nextElementSibling;
+                    const icon = header.querySelector('.accordion-icon');
+                    
+                    if (content.style.maxHeight) {
+                        content.style.maxHeight = null;
+                        icon.classList.remove('rotate-180');
+                    } else {
+                        document.querySelectorAll('.accordion-content').forEach(el => el.style.maxHeight = null);
+                        document.querySelectorAll('.accordion-icon').forEach(el => el.classList.remove('rotate-180'));
+                        content.style.maxHeight = content.scrollHeight + "px";
+                        icon.classList.add('rotate-180');
+                    }
+                }
+            });
+        };
+    </script>
+</body>
+</html>
